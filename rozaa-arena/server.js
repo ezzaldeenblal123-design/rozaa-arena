@@ -1,0 +1,60 @@
+const http = require('http'), fs = require('fs'), path = require('path');
+const { WebSocketServer } = require('ws');
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' };
+
+const srv = http.createServer((q, r) => {
+  let f = q.url.split('?')[0];
+  if (f === '/') f = '/index.html';
+  const p = path.join(__dirname, 'public', path.normalize(f).replace(/^(\.\.[\/\\])+/, ''));
+  fs.readFile(p, (e, d) => {
+    if (e) { r.writeHead(404); return r.end('Not found'); }
+    r.writeHead(200, { 'Content-Type': types[path.extname(p)] || 'application/octet-stream' });
+    r.end(d);
+  });
+});
+
+const wss = new WebSocketServer({ server: srv });
+const rooms = new Map();
+let nid = 1;
+const send = (c, m) => { if (c.readyState === 1) c.send(JSON.stringify(m)); };
+const all = (room, m) => room.forEach(c => send(c, m));
+const bc = (ws, m) => ws.room && ws.room.forEach(c => { if (c !== ws) send(c, m); });
+const info = c => ({ id: c.id, name: c.name, k: c.k, d: c.d });
+
+wss.on('connection', ws => {
+  ws.id = nid++; ws.room = null;
+  ws.on('message', raw => {
+    let m; try { m = JSON.parse(raw); } catch { return; }
+    if (m.t === 'join') {
+      if (ws.room) return;
+      const code = String(m.code || '').replace(/\D/g, '').slice(0, 6) || '0000';
+      if (!rooms.has(code)) rooms.set(code, new Set());
+      const room = rooms.get(code);
+      if (room.size >= 16) return send(ws, { t: 'full' });
+      ws.room = room; ws.code = code; ws.k = 0; ws.d = 0;
+      ws.name = String(m.name || 'Player').slice(0, 12);
+      send(ws, { t: 'welcome', id: ws.id, code, players: [...room].map(info) });
+      room.add(ws);
+      bc(ws, { t: 'join', p: info(ws) });
+    } else if (ws.room) {
+      m.id = ws.id;
+      if (m.t === 'state' || m.t === 'fx') bc(ws, m);
+      else if (m.t === 'hit') {
+        const tg = [...ws.room].find(c => c.id === m.to);
+        if (tg && m.dmg > 0 && m.dmg <= 500) send(tg, { t: 'hurt', dmg: m.dmg, by: ws.id });
+      } else if (m.t === 'dead') {
+        const k = [...ws.room].find(c => c.id === m.by);
+        ws.d++; if (k && k !== ws) k.k++;
+        all(ws.room, { t: 'kill', victim: ws.id, by: m.by, players: [...ws.room].map(info) });
+      }
+    }
+  });
+  ws.on('close', () => {
+    if (!ws.room) return;
+    ws.room.delete(ws);
+    bc(ws, { t: 'leave', id: ws.id });
+    if (!ws.room.size) rooms.delete(ws.code);
+  });
+});
+
+srv.listen(process.env.PORT || 3000, () => console.log('ROZAA ARENA running on port ' + (process.env.PORT || 3000)));
