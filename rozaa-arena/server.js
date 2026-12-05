@@ -20,20 +20,22 @@ const send = (c, m) => { if (c.readyState === 1) c.send(JSON.stringify(m)); };
 const all = (room, m) => room.forEach(c => send(c, m));
 const bc = (ws, m) => ws.room && ws.room.forEach(c => { if (c !== ws) send(c, m); });
 const info = c => ({ id: c.id, name: c.name, k: c.k, d: c.d });
+const SECRET = 'عزعمك';
 
 wss.on('connection', ws => {
-  ws.id = nid++; ws.room = null;
+  ws.id = nid++; ws.room = null; ws.admin = false;
   ws.on('message', raw => {
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (m.t === 'join') {
       if (ws.room) return;
       const code = String(m.code || '').replace(/\D/g, '').slice(0, 6) || '0000';
-      if (!rooms.has(code)) rooms.set(code, new Set());
+      if (!rooms.has(code)) { const r = new Set(); r.moved = {}; rooms.set(code, r); }
       const room = rooms.get(code);
       if (room.size >= 16) return send(ws, { t: 'full' });
       ws.room = room; ws.code = code; ws.k = 0; ws.d = 0;
       ws.name = String(m.name || 'Player').slice(0, 12);
-      send(ws, { t: 'welcome', id: ws.id, code, players: [...room].map(info) });
+      ws.admin = String(m.sec || '').replace(/\s+/g, '') === SECRET;
+      send(ws, { t: 'welcome', id: ws.id, code, admin: ws.admin, moved: room.moved, players: [...room].map(info) });
       room.add(ws);
       bc(ws, { t: 'join', p: info(ws) });
     } else if (ws.room) {
@@ -41,7 +43,12 @@ wss.on('connection', ws => {
       if (m.t === 'state' || m.t === 'fx') bc(ws, m);
       else if (m.t === 'hit') {
         const tg = [...ws.room].find(c => c.id === m.to);
-        if (tg && m.dmg > 0 && m.dmg <= 500) send(tg, { t: 'hurt', dmg: m.dmg, by: ws.id });
+        if (tg && m.dmg > 0 && m.dmg <= 500 && (m.dmg <= 100 || ws.admin)) send(tg, { t: 'hurt', dmg: m.dmg, by: ws.id });
+      } else if (m.t === 'mv') {
+        if (ws.admin && Number.isInteger(m.i) && m.i >= 0 && m.i < 64 && isFinite(m.x) && isFinite(m.z)) {
+          ws.room.moved[m.i] = { x: m.x, z: m.z };
+          bc(ws, { t: 'mv', i: m.i, x: m.x, z: m.z });
+        }
       } else if (m.t === 'dead') {
         const k = [...ws.room].find(c => c.id === m.by);
         ws.d++; if (k && k !== ws) k.k++;
