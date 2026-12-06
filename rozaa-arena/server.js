@@ -20,7 +20,7 @@ const send = (c, m) => { if (c.readyState === 1) c.send(JSON.stringify(m)); };
 const all = (room, m) => room.forEach(c => send(c, m));
 const bc = (ws, m) => ws.room && ws.room.forEach(c => { if (c !== ws) send(c, m); });
 const info = c => ({ id: c.id, name: c.name, k: c.k, d: c.d });
-const SECRET = 'عزعمك';
+const SECRET = 'عز';
 
 wss.on('connection', ws => {
   ws.id = nid++; ws.room = null; ws.admin = false;
