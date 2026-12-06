@@ -41,13 +41,13 @@ wss.on('connection', ws => {
         while (rooms.has('P' + n) && rooms.get('P' + n).size >= MAXP) n++;
         code = 'P' + n;
       } else code = String(m.code || '').replace(/\D/g, '').slice(0, 6) || '0000';
-      if (!rooms.has(code)) { const r = new Set(); r.moved = {}; rooms.set(code, r); }
+      if (!rooms.has(code)) { const r = new Set(); r.moved = {}; r.seed = Math.floor(Math.random() * 1e9); rooms.set(code, r); }
       const room = rooms.get(code);
       if (room.size >= MAXP) return send(ws, { t: 'full' });
       ws.room = room; ws.code = code; ws.k = 0; ws.d = 0;
       ws.name = String(m.name || 'Player').slice(0, 12);
       ws.admin = String(m.sec || '').replace(/\s+/g, '') === SECRET;
-      send(ws, { t: 'welcome', id: ws.id, code, admin: ws.admin, moved: room.moved, players: [...room].map(info) });
+      send(ws, { t: 'welcome', id: ws.id, code, admin: ws.admin, moved: room.moved, seed: room.seed, players: [...room].map(info) });
       room.add(ws);
       bc(ws, { t: 'join', p: info(ws) });
     } else if (ws.room) {
@@ -61,6 +61,8 @@ wss.on('connection', ws => {
           ws.room.moved[m.i] = { x: m.x, z: m.z };
           bc(ws, { t: 'mv', i: m.i, x: m.x, z: m.z });
         }
+      } else if (m.t === 'newmap') {        // admin: new random map for everyone in the room
+        if (ws.admin) { const seed = Math.floor(Math.random() * 1e9); ws.room.seed = seed; ws.room.moved = {}; all(ws.room, { t: 'newmap', seed }); }
       } else if (m.t === 'dead') {
         const k = [...ws.room].find(c => c.id === m.by);
         ws.d++; if (k && k !== ws) k.k++;
