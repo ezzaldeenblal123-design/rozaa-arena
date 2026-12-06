@@ -1,9 +1,16 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const { WebSocketServer } = require('ws');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' };
+const rooms = new Map();
 
 const srv = http.createServer((q, r) => {
   let f = q.url.split('?')[0];
+  if (f === '/status') {
+    let players = 0;
+    rooms.forEach(rm => players += rm.size);
+    r.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    return r.end(JSON.stringify({ players, rooms: rooms.size }));
+  }
   if (f === '/') f = '/index.html';
   const p = path.join(__dirname, 'public', path.normalize(f).replace(/^(\.\.[\/\\])+/, ''));
   fs.readFile(p, (e, d) => {
@@ -14,13 +21,13 @@ const srv = http.createServer((q, r) => {
 });
 
 const wss = new WebSocketServer({ server: srv });
-const rooms = new Map();
 let nid = 1;
 const send = (c, m) => { if (c.readyState === 1) c.send(JSON.stringify(m)); };
 const all = (room, m) => room.forEach(c => send(c, m));
 const bc = (ws, m) => ws.room && ws.room.forEach(c => { if (c !== ws) send(c, m); });
 const info = c => ({ id: c.id, name: c.name, k: c.k, d: c.d });
 const SECRET = 'عز';
+const MAXP = 16;
 
 wss.on('connection', ws => {
   ws.id = nid++; ws.room = null; ws.admin = false;
@@ -28,10 +35,15 @@ wss.on('connection', ws => {
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (m.t === 'join') {
       if (ws.room) return;
-      const code = String(m.code || '').replace(/\D/g, '').slice(0, 6) || '0000';
+      let code;
+      if (m.code === 'public') {            // open server: first public room that is not full
+        let n = 1;
+        while (rooms.has('P' + n) && rooms.get('P' + n).size >= MAXP) n++;
+        code = 'P' + n;
+      } else code = String(m.code || '').replace(/\D/g, '').slice(0, 6) || '0000';
       if (!rooms.has(code)) { const r = new Set(); r.moved = {}; rooms.set(code, r); }
       const room = rooms.get(code);
-      if (room.size >= 16) return send(ws, { t: 'full' });
+      if (room.size >= MAXP) return send(ws, { t: 'full' });
       ws.room = room; ws.code = code; ws.k = 0; ws.d = 0;
       ws.name = String(m.name || 'Player').slice(0, 12);
       ws.admin = String(m.sec || '').replace(/\s+/g, '') === SECRET;
@@ -45,7 +57,7 @@ wss.on('connection', ws => {
         const tg = [...ws.room].find(c => c.id === m.to);
         if (tg && m.dmg > 0 && m.dmg <= 500 && (m.dmg <= 100 || ws.admin)) send(tg, { t: 'hurt', dmg: m.dmg, by: ws.id });
       } else if (m.t === 'mv') {
-        if (ws.admin && Number.isInteger(m.i) && m.i >= 0 && m.i < 64 && isFinite(m.x) && isFinite(m.z)) {
+        if (ws.admin && Number.isInteger(m.i) && m.i >= 0 && m.i < 128 && isFinite(m.x) && isFinite(m.z)) {
           ws.room.moved[m.i] = { x: m.x, z: m.z };
           bc(ws, { t: 'mv', i: m.i, x: m.x, z: m.z });
         }
