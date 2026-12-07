@@ -26,11 +26,15 @@ const send = (c, m) => { if (c.readyState === 1) c.send(JSON.stringify(m)); };
 const all = (room, m) => room.forEach(c => send(c, m));
 const bc = (ws, m) => ws.room && ws.room.forEach(c => { if (c !== ws) send(c, m); });
 const info = c => ({ id: c.id, name: c.name, k: c.k, d: c.d });
-const SECRET = 'عز';
+// admin levels: 2 = full admin (بلال), 1 = limited admin (شوربجي: fly, teleport, move buildings)
+const levelOf = c => {
+  c = String(c || '').replace(/\s+/g, '').toLowerCase();
+  return (c === 'بلال' || c === 'bilal') ? 2 : (c === 'شوربجي' || c === 'shorbaji') ? 1 : 0;
+};
 const MAXP = 16;
 
 wss.on('connection', ws => {
-  ws.id = nid++; ws.room = null; ws.admin = false;
+  ws.id = nid++; ws.room = null; ws.admin = 0;
   ws.on('message', raw => {
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (m.t === 'join') {
@@ -46,7 +50,7 @@ wss.on('connection', ws => {
       if (room.size >= MAXP) return send(ws, { t: 'full' });
       ws.room = room; ws.code = code; ws.k = 0; ws.d = 0;
       ws.name = String(m.name || 'Player').slice(0, 12);
-      ws.admin = String(m.sec || '').replace(/\s+/g, '') === SECRET;
+      ws.admin = levelOf(m.sec);
       send(ws, { t: 'welcome', id: ws.id, code, admin: ws.admin, moved: room.moved, seed: room.seed, players: [...room].map(info) });
       room.add(ws);
       bc(ws, { t: 'join', p: info(ws) });
@@ -55,14 +59,16 @@ wss.on('connection', ws => {
       if (m.t === 'state' || m.t === 'fx') bc(ws, m);
       else if (m.t === 'hit') {
         const tg = [...ws.room].find(c => c.id === m.to);
-        if (tg && m.dmg > 0 && m.dmg <= 500 && (m.dmg <= 100 || ws.admin)) send(tg, { t: 'hurt', dmg: m.dmg, by: ws.id });
+        if (tg && m.dmg > 0 && m.dmg <= 500 && (m.dmg <= 100 || ws.admin >= 2)) send(tg, { t: 'hurt', dmg: m.dmg, by: ws.id });
       } else if (m.t === 'mv') {
-        if (ws.admin && Number.isInteger(m.i) && m.i >= 0 && m.i < 128 && isFinite(m.x) && isFinite(m.z)) {
+        if (ws.admin >= 1 && Number.isInteger(m.i) && m.i >= 0 && m.i < 128 && isFinite(m.x) && isFinite(m.z)) {
           ws.room.moved[m.i] = { x: m.x, z: m.z };
           bc(ws, { t: 'mv', i: m.i, x: m.x, z: m.z });
         }
       } else if (m.t === 'newmap') {        // admin: new random map for everyone in the room
-        if (ws.admin) { const seed = Math.floor(Math.random() * 1e9); ws.room.seed = seed; ws.room.moved = {}; all(ws.room, { t: 'newmap', seed }); }
+        if (ws.admin >= 2) { const seed = Number.isInteger(m.seed) ? Math.abs(m.seed) % 1e9 : Math.floor(Math.random() * 1e9); ws.room.seed = seed; ws.room.moved = {}; all(ws.room, { t: 'newmap', seed }); }
+      } else if (m.t === 'kick') {          // full admin: remove a player from the room
+        if (ws.admin >= 2) { const tg = [...ws.room].find(c => c.id === m.to); if (tg && tg !== ws) { send(tg, { t: 'kicked' }); setTimeout(() => tg.close(), 200); } }
       } else if (m.t === 'dead') {
         const k = [...ws.room].find(c => c.id === m.by);
         ws.d++; if (k && k !== ws) k.k++;
