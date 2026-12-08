@@ -51,7 +51,7 @@ button{width:100%;padding:13px;margin:6px 0;border:0;border-radius:12px;font-siz
 <input id="sec" placeholder="Secret code (admin, optional)">
 <button id="b4">PLAY ONLINE (PUBLIC SERVER)</button><button id="b1">CREATE ROOM</button><button id="b2">JOIN ROOM</button>
 <button id="b3">PLAY VS AI (SOLO)</button>
-<select id="nb"><option value="3">3 bots</option><option value="5" selected>5 bots</option><option value="8">8 bots</option></select> <select id="df"><option value="0">Easy</option><option value="1" selected>Normal</option><option value="2">Hard</option></select>
+<select id="nb"><option value="3">3 bots</option><option value="5" selected>5 bots</option><option value="8">8 bots</option><option value="20">20 bots</option><option value="50">50 bots</option><option value="100">100 bots</option></select> <select id="df"><option value="0">Easy</option><option value="1" selected>Normal</option><option value="2">Hard</option><option value="3">Insane</option><option value="4">Impossible</option></select>
 <div id="err"></div>
 <div class="help">Phone: rotate to landscape · left thumb moves · right thumb aims · FIRE / JUMP / SWAP buttons<br>PC: WASD move · Space jump · Mouse aim · Click shoot · 1-6 weapons<br>Secret code = ADMIN: 200 HP, one-hit RPG (7), E move buildings (R/F) · V fly (Space/Shift) · T teleport · Y goto · M map · G god · B speed · H heal · K nuke · X rapid · O x-ray · Z freeze · N +bot · Q airstrike · J super-jump · I ghost · U night<br>Public server: open to everyone, no code. Private room: share the number with friends.</div>
 </div></div>
@@ -66,30 +66,30 @@ const $=i=>document.getElementById(i),V=(x,y,z)=>new THREE.Vector3(x,y,z),rnd=(a
 const AH=120,touch=('ontouchstart' in window)||navigator.maxTouchPoints>0,joy={x:0,y:0};if(touch)document.body.classList.add('touch');
 const L={
 en:{sub:'Online laser battle with friends!',pname:'Your name',proom:'Room code (numbers)',psec:'Secret code (admin, optional)',pub:'PLAY ONLINE (PUBLIC SERVER)',pubn:'PLAY ONLINE (PUBLIC) - # playing',create:'CREATE ROOM',join:'JOIN ROOM',solo:'PLAY VS AI (SOLO)',bots:'# bots',easy:'Easy',normal:'Normal',hard:'Hard',
- help:'Phone: landscape · left thumb moves · right thumb aims · FIRE / JUMP / SWAP<br>PC: WASD move · Space jump · Mouse aim · Click shoot · 1-6 weapons<br>Secret codes: full admin = 200 HP, 1-hit weapons (7, 8), E move buildings (R/F), V fly, T teleport, Y goto, M map, G god, B speed, H heal, K nuke, X rapid, O x-ray, Z freeze, N +bot, Q airstrike, J super-jump, I ghost, U night, L aimbot, P new map, 9 slow-mo, 0 summon bots, ; kick, , jetpack, . boom bullets, - moon, = airstrike rain, [ home, ] reset map. Limited admin = only fly, teleport and move buildings.<br>Public server: open to everyone, no code. Private room: share the number with friends.',
+ help:'Phone: landscape · left thumb moves · right thumb aims · FIRE / JUMP / SWAP<br>PC: WASD move · Space jump · Mouse aim · Click shoot · 1-6 weapons<br>Secret codes: full admin = 200 HP, 1-hit weapons (7, 8), E move buildings (R/F), V fly, T teleport, Y goto, M map, G god, B speed, H heal, K nuke, X rapid, O x-ray, Z freeze, N +bot, Q airstrike, J super-jump, I ghost, U night, L aimbot, P new map, 9 slow-mo, 0 summon bots, ; kick, , jetpack, . boom bullets, - moon, = airstrike rain, [ home, ] reset map. Limited admin = fly, teleport, move buildings and invisibility.<br>Public server: open to everyone, no code. Private room: share the number with friends.',
  keys:'1 Pistol · 2 Rapid · 3 Shotgun · 4 Sniper · 5 Grenade · 6 Burst',
  w0:'Laser Pistol',w1:'Rapid Blaster',w2:'Shotgun',w3:'Sniper',w4:'Grenade',w5:'Burst Rifle',w6:'ADMIN RPG (1-hit)',w7:'ADMIN RAILGUN (1-hit)',
- fire:'FIRE',jump:'JUMP',swap:'SWAP',move:'MOVE',fly:'FLY',tp:'TP',map:'MAP',down:'DOWN',goto:'GOTO',god:'GOD',speed:'SPEED',heal:'HEAL',nuke:'NUKE',esp:'ESP',rapid:'RAPID',night:'NIGHT',hop:'HOP',ghost:'GHOST',strike:'STRIKE',newmap:'NEWMAP',aim:'AIM',slow:'SLOW',call:'CALL',
+ fire:'FIRE',jump:'JUMP',swap:'SWAP',move:'MOVE',fly:'FLY',tp:'TP',map:'MAP',down:'DOWN',goto:'GOTO',god:'GOD',speed:'SPEED',heal:'HEAL',nuke:'NUKE',esp:'ESP',rapid:'RAPID',night:'NIGHT',hop:'HOP',ghost:'INVISIBLE',strike:'STRIKE',newmap:'NEWMAP',aim:'AIM',slow:'SLOW',call:'CALL',
  joined:'joined!',left:'left',popped:'popped',selfboom:'blew themselves up',popmsg:'You were popped! Respawning...',disc:'Disconnected. Refresh to rejoin.',errsrv:'Cannot reach server.',errfull:'Room is full (16 max).',errcode:'Room code must be numbers (1-6 digits).',
  pubsrv:'PUBLIC SERVER #',roomcode:'ROOM CODE: ',solohud:'SOLO vs AI (# bots)',placed:'Building placed',moving:'Moving building - press E to place',botadd:'Bot added',nuked:'NUKE: # targets',summoned:'Bots summoned',botname:'Bot ',
- on:' ON',off:' OFF',a_fly:'Fly',a_god:'God mode',a_spd:'Speed',a_rapid:'Rapid fire',a_xray:'X-ray',a_frz:'Freeze bots',a_hop:'Super jump',a_ghost:'Ghost mode',a_night:'Night',a_aim:'Aimbot',a_slow:'Slow-mo',
- newmap:'New random map!',mapbtn:'NEW MAP',titan:'TITAN',auto:'AUTOFIRE',triple:'TRIPLE',noclip:'NOCLIP',zoom:'ZOOM',disco:'DISCO',regen:'REGEN',smite:'SMITE',sky:'SKY',info:'INFO',a_titan:'Titan mode (1000 HP)',a_auto:'Auto-fire',a_tri:'Triple shot',a_noclip:'Noclip (walk through walls)',a_fov:'FOV',a_disco:'Disco sky',a_regen:'Regeneration',a_sky:'Sky teleport (flying)',a_info:'Debug info',notarget:'No target',freeze:'FREEZE',addbot:'+BOT',rpg:'RPG (7)',rail:'RAILGUN (8)',gmhint:'ADMIN MENU: press TAB (or Esc) then click the green icon at the top',kick:'KICK',rain:'RAIN',jet:'JET',boom:'BOOM',moon:'MOON',home:'HOME',reset:'RESET',a_jet:'Jetpack',a_xb:'Explosive bullets',a_moon:'Moon gravity',carpet:'Airstrike carpet!',kicked:'Kicked: ',kickedme:'You were kicked by the admin.',admsg:'ADMIN: V fly, T tp, Y goto, M map, E move bldg, Q airstrike, G god, B speed, H heal, K nuke, X rapid, O xray, J hop, I ghost, U night, L aim, P new map, 9 slow, 0 summon, 7/8 weapons, ; kick, , jetpack, . boom bullets, - moon, = rain, [ home, ] reset map',admsg1:'LIMITED ADMIN: V fly (Space/Shift), T teleport, E move buildings'},
+ on:' ON',off:' OFF',a_fly:'Fly',a_god:'God mode',a_spd:'Speed',a_rapid:'Rapid fire',a_xray:'X-ray',a_frz:'Freeze bots',a_hop:'Super jump',a_ghost:'Invisible',a_night:'Night',a_aim:'Aimbot',a_slow:'Slow-mo',
+ newmap:'New random map!',mapbtn:'NEW MAP',addbot10:'+10 BOTS',addbot50:'+50 BOTS',clrbots:'CLEAR BOTS',botlvl:'BOT LEVEL',insane:'Insane',impossible:'Impossible',botclr:'Bots cleared',botlvlmsg:'Bot level',titan:'TITAN',auto:'AUTOFIRE',triple:'TRIPLE',noclip:'NOCLIP',zoom:'ZOOM',disco:'DISCO',regen:'REGEN',smite:'SMITE',sky:'SKY',info:'INFO',a_titan:'Titan mode (1000 HP)',a_auto:'Auto-fire',a_tri:'Triple shot',a_noclip:'Noclip (walk through walls)',a_fov:'FOV',a_disco:'Disco sky',a_regen:'Regeneration',a_sky:'Sky teleport (flying)',a_info:'Debug info',notarget:'No target',freeze:'FREEZE',addbot:'+BOT',rpg:'RPG (7)',rail:'RAILGUN (8)',gmhint:'ADMIN MENU: press TAB (or Esc) then click the green icon at the top',kick:'KICK',rain:'RAIN',jet:'JET',boom:'BOOM',moon:'MOON',home:'HOME',reset:'RESET',a_jet:'Jetpack',a_xb:'Explosive bullets',a_moon:'Moon gravity',carpet:'Airstrike carpet!',kicked:'Kicked: ',kickedme:'You were kicked by the admin.',admsg:'ADMIN: V fly, T tp, Y goto, M map, E move bldg, Q airstrike, G god, B speed, H heal, K nuke, X rapid, O xray, J hop, I ghost, U night, L aim, P new map, 9 slow, 0 summon, 7/8 weapons, ; kick, , jetpack, . boom bullets, - moon, = rain, [ home, ] reset map',admsg1:'LIMITED ADMIN: V fly (Space/Shift), T teleport, E move buildings, I invisible'},
 ar:{sub:'معركة ليزر أونلاين مع أصحابك!',pname:'اسمك',proom:'رقم الغرفة (أرقام)',psec:'الكود السري (أدمن، اختياري)',pub:'العب أونلاين (سيرفر عام)',pubn:'العب أونلاين (عام) - # لاعب',create:'إنشاء غرفة',join:'دخول غرفة',solo:'العب ضد الذكاء الاصطناعي',bots:'# بوتات',easy:'سهل',normal:'عادي',hard:'صعب',
- help:'الجوال: أفقي · الإبهام الأيسر للحركة · الأيمن للتصويب · أزرار نار / قفز / تبديل<br>الكمبيوتر: WASD حركة · Space قفز · الماوس تصويب · كليك إطلاق · 1-6 الأسلحة<br>الأكواد السرية: أدمن كامل = 200 صحة، سلاحين بضربة (7 و8)، E نقل المباني (R/F)، V طيران، T انتقال، Y عند عدو، M خريطة، G إله، B سرعة، H شفاء، K نووي، X إطلاق سريع، O كشف الجدران، Z تجميد، N إضافة بوت، Q ضربة جوية، J قفز عالي، I شبح، U ليل، L تصويب تلقائي، P خريطة جديدة، 9 حركة بطيئة، 0 استدعاء البوتات، ; طرد، , جيتباك، . رصاص متفجر، - قمر، = قصف، [ بيت، ] إعادة الخريطة. أدمن محدود = طيران وانتقال ونقل مباني فقط.<br>السيرفر العام: مفتوح للجميع بدون كود. الغرفة الخاصة: شارك الرقم مع أصحابك.',
+ help:'الجوال: أفقي · الإبهام الأيسر للحركة · الأيمن للتصويب · أزرار نار / قفز / تبديل<br>الكمبيوتر: WASD حركة · Space قفز · الماوس تصويب · كليك إطلاق · 1-6 الأسلحة<br>الأكواد السرية: أدمن كامل = 200 صحة، سلاحين بضربة (7 و8)، E نقل المباني (R/F)، V طيران، T انتقال، Y عند عدو، M خريطة، G إله، B سرعة، H شفاء، K نووي، X إطلاق سريع، O كشف الجدران، Z تجميد، N إضافة بوت، Q ضربة جوية، J قفز عالي، I شبح، U ليل، L تصويب تلقائي، P خريطة جديدة، 9 حركة بطيئة، 0 استدعاء البوتات، ; طرد، , جيتباك، . رصاص متفجر، - قمر، = قصف، [ بيت، ] إعادة الخريطة. أدمن محدود = طيران وانتقال ونقل مباني واختفاء.<br>السيرفر العام: مفتوح للجميع بدون كود. الغرفة الخاصة: شارك الرقم مع أصحابك.',
  keys:'1 مسدس · 2 رشاش · 3 شوزن · 4 قناصة · 5 قنبلة · 6 بندقية دفعات',
  w0:'مسدس ليزر',w1:'رشاش سريع',w2:'شوزن',w3:'قناصة',w4:'قنبلة',w5:'بندقية دفعات',w6:'آر بي جي أدمن (بضربة)',w7:'مدفع السكة أدمن (بضربة)',
- fire:'نار',jump:'قفز',swap:'تبديل',move:'نقل',fly:'طيران',tp:'انتقال',map:'خريطة',down:'نزول',goto:'لعدو',god:'إله',speed:'سرعة',heal:'شفاء',nuke:'نووي',esp:'كشف',rapid:'سريع',night:'ليل',hop:'قفزة',ghost:'شبح',strike:'ضربة',newmap:'خريطة+',aim:'تصويب',slow:'بطيء',call:'استدعاء',
+ fire:'نار',jump:'قفز',swap:'تبديل',move:'نقل',fly:'طيران',tp:'انتقال',map:'خريطة',down:'نزول',goto:'لعدو',god:'إله',speed:'سرعة',heal:'شفاء',nuke:'نووي',esp:'كشف',rapid:'سريع',night:'ليل',hop:'قفزة',ghost:'اختفاء',strike:'ضربة',newmap:'خريطة+',aim:'تصويب',slow:'بطيء',call:'استدعاء',
  joined:'دخل اللعبة!',left:'خرج',popped:'قتل',selfboom:'فجّر نفسه',popmsg:'تم قتلك! راح ترجع بعد ثواني...',disc:'انقطع الاتصال. حدّث الصفحة.',errsrv:'تعذر الاتصال بالسيرفر.',errfull:'الغرفة ممتلئة (16 حد أقصى).',errcode:'رقم الغرفة لازم أرقام (من 1 إلى 6 خانات).',
  pubsrv:'سيرفر عام #',roomcode:'رقم الغرفة: ',solohud:'ضد الذكاء الاصطناعي (# بوتات)',placed:'تم تثبيت المبنى',moving:'تحريك المبنى - اضغط E للتثبيت',botadd:'تمت إضافة بوت',nuked:'نووي: # أهداف',summoned:'تم استدعاء البوتات',botname:'بوت ',
- on:' شغّال',off:' مطفي',a_fly:'الطيران',a_god:'وضع الإله',a_spd:'السرعة',a_rapid:'إطلاق سريع',a_xray:'كشف الجدران',a_frz:'تجميد البوتات',a_hop:'قفز عالي',a_ghost:'وضع الشبح',a_night:'الليل',a_aim:'تصويب تلقائي',a_slow:'حركة بطيئة',
- newmap:'خريطة عشوائية جديدة!',mapbtn:'خريطة جديدة',titan:'عملاق',auto:'إطلاق آلي',triple:'ثلاثي',noclip:'اختراق',zoom:'تقريب',disco:'ديسكو',regen:'تجدد',smite:'صاعقة',sky:'سماء',info:'معلومات',a_titan:'وضع العملاق (1000 صحة)',a_auto:'إطلاق تلقائي',a_tri:'رمية ثلاثية',a_noclip:'اختراق الجدران',a_fov:'مجال الرؤية',a_disco:'سماء ديسكو',a_regen:'تجدد الصحة',a_sky:'انتقال للسماء (طيران)',a_info:'معلومات النظام',notarget:'ما فيه هدف',freeze:'تجميد',addbot:'+بوت',rpg:'آر بي جي (7)',rail:'مدفع السكة (8)',gmhint:'قائمة الأدمن: اضغط TAB (أو Esc) ثم اضغط الأيقونة الخضراء فوق',kick:'طرد',rain:'قصف',jet:'نفاث',boom:'تفجير',moon:'قمر',home:'بيت',reset:'إعادة',a_jet:'جيتباك',a_xb:'رصاص متفجر',a_moon:'جاذبية القمر',carpet:'قصف جوي!',kicked:'تم طرد: ',kickedme:'تم طردك من قبل الأدمن.',admsg:'أدمن: V طيران، T انتقال، Y عند عدو، M خريطة، E نقل مبنى، Q ضربة، G إله، B سرعة، H شفاء، K نووي، X سريع، O كشف، J قفز، I شبح، U ليل، L تصويب، P خريطة جديدة، 9 بطيء، 0 استدعاء، 7/8 أسلحة، ; طرد، , جيتباك، . رصاص متفجر، - قمر، = قصف، [ بيت، ] إعادة الخريطة',admsg1:'أدمن محدود: V طيران (Space/Shift)، T انتقال، E نقل المباني'}};
+ on:' شغّال',off:' مطفي',a_fly:'الطيران',a_god:'وضع الإله',a_spd:'السرعة',a_rapid:'إطلاق سريع',a_xray:'كشف الجدران',a_frz:'تجميد البوتات',a_hop:'قفز عالي',a_ghost:'اختفاء',a_night:'الليل',a_aim:'تصويب تلقائي',a_slow:'حركة بطيئة',
+ newmap:'خريطة عشوائية جديدة!',mapbtn:'خريطة جديدة',addbot10:'+10 بوت',addbot50:'+50 بوت',clrbots:'حذف البوتات',botlvl:'مستوى البوتات',insane:'مجنون',impossible:'مستحيل',botclr:'تم حذف البوتات',botlvlmsg:'مستوى البوتات',titan:'عملاق',auto:'إطلاق آلي',triple:'ثلاثي',noclip:'اختراق',zoom:'تقريب',disco:'ديسكو',regen:'تجدد',smite:'صاعقة',sky:'سماء',info:'معلومات',a_titan:'وضع العملاق (1000 صحة)',a_auto:'إطلاق تلقائي',a_tri:'رمية ثلاثية',a_noclip:'اختراق الجدران',a_fov:'مجال الرؤية',a_disco:'سماء ديسكو',a_regen:'تجدد الصحة',a_sky:'انتقال للسماء (طيران)',a_info:'معلومات النظام',notarget:'ما فيه هدف',freeze:'تجميد',addbot:'+بوت',rpg:'آر بي جي (7)',rail:'مدفع السكة (8)',gmhint:'قائمة الأدمن: اضغط TAB (أو Esc) ثم اضغط الأيقونة الخضراء فوق',kick:'طرد',rain:'قصف',jet:'نفاث',boom:'تفجير',moon:'قمر',home:'بيت',reset:'إعادة',a_jet:'جيتباك',a_xb:'رصاص متفجر',a_moon:'جاذبية القمر',carpet:'قصف جوي!',kicked:'تم طرد: ',kickedme:'تم طردك من قبل الأدمن.',admsg:'أدمن: V طيران، T انتقال، Y عند عدو، M خريطة، E نقل مبنى، Q ضربة، G إله، B سرعة، H شفاء، K نووي، X سريع، O كشف، J قفز، I شبح، U ليل، L تصويب، P خريطة جديدة، 9 بطيء، 0 استدعاء، 7/8 أسلحة، ; طرد، , جيتباك، . رصاص متفجر، - قمر، = قصف، [ بيت، ] إعادة الخريطة',admsg1:'أدمن محدود: V طيران (Space/Shift)، T انتقال، E نقل المباني، I اختفاء'}};
 let lang='en';try{lang=localStorage.getItem('lang')||((navigator.language||'').startsWith('ar')?'ar':'en');}catch(e){}
 const T=k=>(L[lang]&&L[lang][k])||L.en[k]||k;
 function applyLang(){const set=(id,k)=>{const e=$(id);if(e)e.textContent=T(k);};
  $('menu').dir=lang==='ar'?'rtl':'ltr';$('lg').textContent=lang==='ar'?'English':'العربية';
  document.querySelector('.sub').textContent=T('sub');$('name').placeholder=T('pname');$('room').placeholder=T('proom');$('sec').placeholder=T('psec');
  set('b1','create');set('b2','join');set('b3','solo');setPub();
- [...$('nb').options].forEach(o=>o.textContent=T('bots').replace('#',o.value));[...$('df').options].forEach((o,i)=>o.textContent=T(['easy','normal','hard'][i]));
+ [...$('nb').options].forEach(o=>o.textContent=T('bots').replace('#',o.value));[...$('df').options].forEach((o,i)=>o.textContent=T(['easy','normal','hard','insane','impossible'][i]));
  document.querySelector('.help').innerHTML=T('help');set('keys','keys');
  [['bf','fire'],['bj','jump'],['bw','swap'],['bg','move'],['bfl','fly'],['btp','tp'],['bmp','map'],['bdn','down'],['bgo','goto'],['bgd','god'],['bsp','speed'],['bhl','heal'],['bnk','nuke'],['bes','esp'],['brf','rapid'],['bnt','night'],['bhp','hop'],['bgh','ghost'],['bst','strike'],['bnm','newmap'],['bai','aim'],['bsl','slow'],['bsm','call'],['bkick','kick'],['bjet','jet'],['bxb','boom'],['bmoon','moon'],['bcar','rain'],['bhome','home'],['brst','reset']].forEach(a=>set(a[0],a[1]));
  if($('wep').textContent)setW(cur);if(lvl)buildAdm();try{localStorage.setItem('lang',lang);}catch(e){}}
@@ -239,11 +239,11 @@ function collide(p){if(noclip&&p===pos)return;for(const b of B){if((fly||hop)&&p
 const inBox=p=>B.some(b=>Math.abs(p.x-b.x)<b.w/2+.1&&Math.abs(p.z-b.z)<b.d/2+.1&&p.y<b.h);
 
 // ---------- shooting ----------
-function hit(id,dmg){if(solo)return botHurt(id,dmg);out({t:'hit',to:id,dmg:Math.round(dmg)});}
+function hit(id,dmg){dmg=Math.round(dmg);if(id>=1000){if(solo||isHost)return botHurt(id,dmg,me);return out({t:'bhit',to:id,dmg});}if(solo)return;out({t:'hit',to:id,dmg});}
 function laser(w){const n=(w.pel||1)*(multi?3:1);for(let i=0;i<n;i++){const o=cam.position.clone(),d=aimDir((w.spread||.003)+(multi?.04:0)),wt=wallT(o,d,120);
  let best=wt,tid=0;remote.forEach((r,id)=>{if(!r.a)return;const t=raySphere(o,d,r.g.position.clone().add(V(0,1.05,0)),.95);if(t>0&&t<best){best=t;tid=id;}});
  const a=o.clone().add(d.clone().multiplyScalar(.6)).add(V(0,-.2,0)).add(V(1,0,0).applyQuaternion(cam.quaternion).multiplyScalar(.25)),e=o.clone().add(d.multiplyScalar(best));
- const A=a.toArray(),E=e.toArray();beamFx(A,E,w.c);out({t:'fx',k:'b',a:A,b:E,c:w.c});if(tid)hit(tid,w.dmg);if(xb)explode(e,5,70,false);}}
+ const A=a.toArray(),E=e.toArray();beamFx(A,E,w.c);if(!ghost)out({t:'fx',k:'b',a:A,b:E,c:w.c});if(tid)hit(tid,w.dmg);if(xb)explode(e,5,70,false);}}
 function explode(p,R,dmg,rpg){const P=p.toArray();boomFx(P,R);out({t:'fx',k:'x',p:P,r:R});
  remote.forEach((r,id)=>{if(!r.a)return;const d=r.g.position.clone().add(V(0,1.05,0)).distanceTo(p);if(d<R)hit(id,rpg?500:dmg*(1-d/R*.6));});
  const d=cam.position.distanceTo(p);if(alive&&d<R&&!xb)hurt(rpg?35:dmg*.4*(1-d/R),me);}
@@ -261,7 +261,7 @@ function setW(i){if(i>=6&&!secret)return;cur=i;gun.material.color.setHex(W[i].c)
 
 // ---------- network ----------
 let players=[];
-function names(id){const p=players.find(x=>x.id===id);return p?p.name:'?';}
+function names(id){const p=players.find(x=>x.id===id);return p?p.name:(id>=1000?botName(id):'?');}
 function board(){players.sort((a,b)=>b.k-a.k);$('score').innerHTML=players.map(p=>(p.id===me?'★ ':'')+p.name+' — '+p.k+'/'+p.d).join('<br>');}
 function feed(t){const d=document.createElement('div');d.textContent=t;$('feed').appendChild(d);setTimeout(()=>d.remove(),5000);}
 function addRemote(p){if(p.id===me||remote.has(p.id))return;remote.set(p.id,{g:avatar(p.id,p.name),a:1,tp:V(0,0,0),ry:0});}
@@ -275,14 +275,21 @@ function connect(code){
   if(m.t==='full')$('err').textContent=T('errfull');
   else if(m.t==='welcome'){me=m.id;buildCity(m.seed);lvl=m.admin|0;secret=lvl===2;maxHp=secret?200:100;for(const k in m.moved)setBld(+k,m.moved[k].x,m.moved[k].z);if(lvl)initAdm();players=m.players;players.push({id:me,name,k:0,d:0});players.forEach(addRemote);board();
    $('menu').style.display='none';$('hud').style.display='block';$('code').textContent=m.code[0]==='P'?T('pubsrv')+m.code.slice(1):T('roomcode')+m.code;
-   if(lvl)feed(T(lvl===2?'admsg':'admsg1'));setW(0);respawn();if(touch)$('tz').style.display='block';else rd.domElement.requestPointerLock();}
+   if(lvl)feed(T(lvl===2?'admsg':'admsg1'));setW(0);respawn();isPublic=m.code[0]==='P';if(m.host)becomeHost();if(touch)$('tz').style.display='block';else rd.domElement.requestPointerLock();}
   else if(m.t==='join'){players.push(m.p);addRemote(m.p);board();feed(m.p.name+' '+T('joined'));}
   else if(m.t==='leave'){const r=remote.get(m.id);if(r){sc.remove(r.g);remote.delete(m.id);}feed(names(m.id)+' '+T('left'));players=players.filter(p=>p.id!==m.id);board();}
   else if(m.t==='state'){const r=remote.get(m.id);if(r){r.tp.set(...m.p);r.ry=m.ry;r.a=m.a;r.g.visible=!!m.a;}}
   else if(m.t==='fx'){m.k==='b'?beamFx(m.a,m.b,m.c):boomFx(m.p,m.r);}
   else if(m.t==='mv'){if(m.i!==grab)setBld(m.i,m.x,m.z);}
   else if(m.t==='kicked'){kicked=true;$('msg').textContent=T('kickedme');alive=false;}
-  else if(m.t==='newmap'){buildCity(m.seed);respawn();feed(T('newmap'));}
+  else if(m.t==='host'){becomeHost();}
+  else if(m.t==='bhit'){if(isHost)botHurt(m.id,m.dmg,m.by);}
+  else if(m.t==='bcmd'){if(isHost)botCmd(m.c,m.n|0,m.v|0);}
+  else if(m.t==='bots'){const seen=new Set();m.b.forEach(a=>{const id=a[0];seen.add(id);let r=remote.get(id);
+   if(!r){const g=avatar(id,botName(id));g.position.set(a[1],0,a[2]);r={g,a:1,tp:V(a[1],0,a[2]),ry:0,bot:true,hb:false};remote.set(id,r);}
+   if(!r.hb){r.tp.set(a[1],0,a[2]);r.ry=a[3];r.a=a[4];r.g.visible=!!a[4];}});
+   remote.forEach((r,id)=>{if(r.bot&&!r.hb&&!seen.has(id))removeBot(id);});}
+  else if(m.t==='newmap'){buildCity(m.seed);remote.forEach(r=>{if(r.bot&&r.hb){const s=SP[Math.floor(Math.random()*SP.length)];r.tp.set(s[0],0,s[1]);r.lp.copy(r.tp);r.g.position.copy(r.tp);}});respawn();feed(T('newmap'));}
   else if(m.t==='hurt')hurt(m.dmg,m.by);
   else if(m.t==='kill'){players=m.players;board();feed(killMsg(m.by,m.victim));}
  };}
@@ -295,27 +302,51 @@ $('b2').onclick=()=>start($('room').value.trim());$('b3').onclick=startSolo;$('b
 let pubN=null;function setPub(){$('b4').textContent=pubN===null?T('pub'):T('pubn').replace('#',pubN);}
 function stat(){fetch('/status').then(r=>r.json()).then(j=>{pubN=j.players;setPub();}).catch(()=>{});}stat();setInterval(stat,10000);
 
-// ---------- solo vs AI ----------
-let botN=0,sdf=1;
-function scoreKill(by,victim){const k=players.find(p=>p.id===by),v=players.find(p=>p.id===victim);if(k&&k!==v)k.k++;if(v)v.d++;
- feed(killMsg(by,victim));board();}
+// ---------- bots: solo AI, and bots run by the room host online ----------
+let botN=0,sdf=1,isHost=false,isPublic=false,botT=0,autoT=0;const MAXBOTS=100;
+const DF=[{k:.7,dmg:8,cd:.6,hp:60,rng:40,ac:.18},{k:1,dmg:10,cd:1,hp:60,rng:40,ac:.28},{k:1.3,dmg:12,cd:1.4,hp:70,rng:45,ac:.38},{k:1.6,dmg:14,cd:1.8,hp:100,rng:55,ac:.5},{k:2,dmg:16,cd:2.4,hp:140,rng:70,ac:.65}];
+const botName=id=>T('botname')+(id-999);
+const botCount=()=>{let n=0;remote.forEach(r=>{if(r.bot)n++;});return n;};
+function scoreKill(by,victim){const k=players.find(p=>p.id===by),v=players.find(p=>p.id===victim);if(k&&k!==v)k.k++;if(v)v.d++;feed(killMsg(by,victim));board();}
 function killMsg(by,v){return by===v?names(v)+' '+T('selfboom'):names(by)+' '+T('popped')+' '+names(v);}
-function botHurt(id,dmg){const r=remote.get(id);if(!r||!r.a)return;r.hp-=dmg;if(r.hp<=0){r.a=0;r.g.visible=false;r.rt=4;scoreKill(me,id);}}
-function mkBot(){const i=botN++,id=1000+i,s=SP[i%SP.length],nm=T('botname')+(i+1),g=avatar(id,nm);players.push({id,name:nm,k:0,d:0});
- g.position.set(s[0],0,s[1]);remote.set(id,{g,a:1,tp:V(s[0],0,s[1]),ry:0,bot:true,hp:60,cd:rnd(0,1.5),rt:0,df:sdf,lp:V(s[0],0,s[1]),lt:0,dg:0,ds:1});board();}
-function addBot(){if(solo&&remote.size<24){mkBot();feed(T('botadd'));}}
-function botTick(dt){if(frz)return;remote.forEach((r,id)=>{if(!r.bot)return;
- if(!r.a){r.rt-=dt;if(r.rt<=0){const s=SP[Math.floor(Math.random()*SP.length)];r.tp.set(s[0],0,s[1]);r.lp.copy(r.tp);r.g.position.copy(r.tp);r.hp=60;r.a=1;r.g.visible=true;}return;}
- const dx=pos.x-r.tp.x,dz=pos.z-r.tp.z,d=Math.hypot(dx,dz)||1,yw=Math.atan2(-dx,-dz),k=.7+r.df*.3;
- r.g.rotation.y=yw;r.t=(r.t||0)+dt;
- if(alive&&!ghost){r.lt+=dt;if(r.lt>.7){if(r.tp.distanceTo(r.lp)<.5&&d>9){r.dg=rnd(.8,1.6);r.ds=Math.random()<.5?1:-1;}r.lp.copy(r.tp);r.lt=0;}
+function botHurt(id,dmg,by){const r=remote.get(id);if(!r||!r.a||!r.hb)return;r.hp-=dmg;
+ if(r.hp<=0){r.a=0;r.g.visible=false;r.rt=4;if(solo)scoreKill(by,id);else out({t:'bkill',by,victim:id});}}
+function mkBot(auto){if(botCount()>=MAXBOTS)return;const i=botN++,id=1000+i,s=SP[i%SP.length],nm=botName(id),g=avatar(id,nm),x=s[0]+rnd(-8,8),z=s[1]+rnd(-8,8),tp=V(x,0,z);
+ collide(tp);if(solo){players.push({id,name:nm,k:0,d:0});board();}
+ g.position.copy(tp);remote.set(id,{g,a:1,tp,ry:0,bot:true,hb:true,auto:!!auto,hp:DF[sdf].hp,cd:rnd(0,1.5),rt:0,df:sdf,lp:tp.clone(),lt:0,dg:0,ds:1});}
+function removeBot(id){const r=remote.get(id);if(r){sc.remove(r.g);remote.delete(id);}}
+function botCmd(c,n,v){
+ if(c==='add'){for(let i=0;i<n;i++)mkBot(false);}
+ else if(c==='clear'){[...remote.keys()].forEach(id=>{const r=remote.get(id);if(r.bot&&r.hb)removeBot(id);});if(solo){players=players.filter(p=>p.id<1000);board();}}
+ else if(c==='df'){sdf=v;remote.forEach(r=>{if(r.bot&&r.hb){r.df=v;r.hp=Math.min(r.hp,DF[v].hp);}});}}
+function adminBots(c,n,v){if(!secret||!alive)return;if(solo||isHost)botCmd(c,n,v);else out({t:'bcmd',c,n,v});
+ if(c==='add')feed(T('botadd')+(n>1?' x'+n:''));else if(c==='clear')feed(T('botclr'));}
+function addBot(){adminBots('add',1);}
+function cycleBotLvl(){if(!secret||!alive)return;const v=(sdf+1)%DF.length;sdf=v;if(solo||isHost)botCmd('df',0,v);else out({t:'bcmd',c:'df',n:0,v});feed(T('botlvlmsg')+': '+T(['easy','normal','hard','insane','impossible'][v]));}
+function becomeHost(){isHost=true;let mx=999;remote.forEach((r,id)=>{if(r.bot&&id>mx)mx=id;});botN=mx-999;
+ remote.forEach(r=>{if(r.bot){r.hb=true;r.auto=true;r.df=sdf;r.hp=DF[sdf].hp;r.cd=rnd(0,1.5);r.rt=0;r.lp=r.tp.clone();r.lt=0;r.dg=0;r.ds=1;}});}
+// host only: send bot positions to everyone, and keep the public (no-code) server populated
+function hostSync(dt){if(solo||!isHost)return;
+ botT+=dt;if(botT>.1){botT=0;const b=[];remote.forEach((r,id)=>{if(r.bot&&r.hb)b.push([id,+r.tp.x.toFixed(1),+r.tp.z.toFixed(1),+r.g.rotation.y.toFixed(2),r.a?1:0]);});out({t:'bots',b});}
+ if(isPublic){autoT+=dt;if(autoT>.4){autoT=0;let hum=1,have=0;remote.forEach(r=>{if(!r.bot)hum++;else if(r.hb&&r.auto)have++;});const want=Math.max(0,6-hum);
+  if(have<want)mkBot(true);else if(have>want){for(const [id,r] of remote){if(r.bot&&r.hb&&r.auto){removeBot(id);break;}}}}}}
+function botTargets(){const L=[];if(alive&&!ghost)L.push({p:cam.position.clone().add(V(0,-.5,0)),pp:pos,me:true,id:me});
+ if(!solo)remote.forEach((r,id)=>{if(!r.bot&&r.a)L.push({p:r.g.position.clone().add(V(0,1.4,0)),pp:r.g.position,id});});return L;}
+function botTick(dt){if(frz)return;const tgts=botTargets();remote.forEach((r,id)=>{if(!r.bot||!r.hb)return;
+ if(!r.a){r.rt-=dt;if(r.rt<=0){const s=SP[Math.floor(Math.random()*SP.length)];r.tp.set(s[0]+rnd(-6,6),0,s[1]+rnd(-6,6));collide(r.tp);r.lp.copy(r.tp);r.g.position.copy(r.tp);r.hp=DF[r.df].hp;r.a=1;r.g.visible=true;}return;}
+ const P=DF[r.df]||DF[1];let tg=null,bd=1e9;for(const t of tgts){const q=Math.hypot(t.pp.x-r.tp.x,t.pp.z-r.tp.z);if(q<bd){bd=q;tg=t;}}
+ r.t=(r.t||0)+dt;
+ if(tg){const dx=tg.pp.x-r.tp.x,dz=tg.pp.z-r.tp.z,d=Math.hypot(dx,dz)||1;r.g.rotation.y=Math.atan2(-dx,-dz);
+  r.lt+=dt;if(r.lt>.7){if(r.tp.distanceTo(r.lp)<.5&&d>9){r.dg=rnd(.8,1.6);r.ds=Math.random()<.5?1:-1;}r.lp.copy(r.tp);r.lt=0;}
   let fw=d>14?1:d<7?-.6:0,st=Math.sin(r.t*1.3+id)*.8;if(r.dg>0){r.dg-=dt;fw=.3;st=1.6*r.ds;}
-  r.tp.x+=(dx/d*fw-dz/d*st)*4*dt*k;r.tp.z+=(dz/d*fw+dx/d*st)*4*dt*k;collide(r.tp);}
- r.g.position.copy(r.tp);r.cd-=dt;
- if(alive&&!ghost&&d<40&&r.cd<=0){const o=r.tp.clone().add(V(0,1.7,0)),tg=cam.position.clone().add(V(0,-.5,0)),dir=tg.clone().sub(o),L=dir.length();dir.normalize();
-  if(wallT(o,dir,L)>=L-.3){r.cd=rnd(.7,1.3)/(.6+.4*r.df);const ok=Math.random()<(.18+.1*r.df)*(1-d/80);
-   const e=ok?tg:tg.clone().add(V(rnd(-1.5,1.5),rnd(-1,1),rnd(-1.5,1.5)));beamFx(o.toArray(),e.toArray(),0xff5555);if(ok)hurt(8+r.df*2,id);}}});}
-
+  r.tp.x+=(dx/d*fw-dz/d*st)*4*dt*P.k;r.tp.z+=(dz/d*fw+dx/d*st)*4*dt*P.k;collide(r.tp);
+  r.cd-=dt;
+  if(d<P.rng&&r.cd<=0){const o=r.tp.clone().add(V(0,1.7,0)),dir=tg.p.clone().sub(o),L=dir.length();dir.normalize();
+   if(wallT(o,dir,L)>=L-.3){r.cd=rnd(.7,1.3)/P.cd;const ok=Math.random()<P.ac*(1-d/(2*P.rng));
+    const e=ok?tg.p:tg.p.clone().add(V(rnd(-1.5,1.5),rnd(-1,1),rnd(-1.5,1.5)));beamFx(o.toArray(),e.toArray(),0xff5555);
+    if(!solo)out({t:'fx',k:'b',a:o.toArray(),b:e.toArray(),c:0xff5555});
+    if(ok){if(tg.me)hurt(P.dmg,id);else out({t:'bhurt',to:tg.id,dmg:P.dmg,as:id});}}}}
+ r.g.position.copy(r.tp);});}
 const codeLevel=c=>{c=String(c||'').replace(/\s+/g,'').toLowerCase();return c==='بلال'||c==='bilal'?2:c==='شوربجي'||c==='shorbaji'?1:0;};
 function startSolo(){solo=true;me=1;buildCity(Math.floor(Math.random()*1e9));lvl=codeLevel($('sec').value);secret=lvl===2;maxHp=secret?200:100;
  const name=($('name').value.trim()||'Player').slice(0,12),n=+$('nb').value;sdf=+$('df').value;players=[{id:me,name,k:0,d:0}];
@@ -340,7 +371,7 @@ function heal(){if(!secret||!alive)return;hp=maxHp;hpUI();}
 function aimDir(sp){if(!aim)return dirv(sp);let best=null,bd=90;
  remote.forEach(r=>{if(!r.a)return;const c=r.g.position.clone().add(V(0,1.3,0)),d=c.distanceTo(cam.position);if(d<bd&&wallT(cam.position,c.clone().sub(cam.position).normalize(),d)>=d-1.2){bd=d;best=c;}});
  return best?best.sub(cam.position).normalize().add(V(rnd(-sp,sp),rnd(-sp,sp),rnd(-sp,sp))).normalize():dirv(sp);}
-function summon(){if(!secret||!alive||!solo)return;remote.forEach(r=>{if(r.bot&&r.a){r.tp.set(pos.x+rnd(-8,8),0,pos.z+rnd(-8,8));collide(r.tp);r.lp.copy(r.tp);r.g.position.copy(r.tp);}});feed(T('summoned'));}
+function summon(){if(!secret||!alive||!(solo||isHost))return;remote.forEach(r=>{if(r.bot&&r.hb&&r.a){r.tp.set(pos.x+rnd(-8,8),0,pos.z+rnd(-8,8));collide(r.tp);r.lp.copy(r.tp);r.g.position.copy(r.tp);}});feed(T('summoned'));}
 function newMap(seed){if(!secret||!alive)return;if(typeof seed!=='number')seed=Math.floor(Math.random()*1e9);
  if(solo){buildCity(seed);remote.forEach(r=>{if(r.bot){const s=SP[Math.floor(Math.random()*SP.length)];r.tp.set(s[0],0,s[1]);r.lp.copy(r.tp);r.g.position.copy(r.tp);}});respawn();feed(T('newmap'));}
  else out({t:'newmap',seed});}
@@ -356,8 +387,8 @@ function goHome(){if(!secret||!alive)return;const s=SP[Math.floor(Math.random()*
 function adm(c){if(lvl<1||!alive)return;const f={KeyU:toggleNight,KeyJ:()=>{hop=!hop;onoff('a_hop',hop);},KeyI:()=>{ghost=!ghost;onoff('a_ghost',ghost);},KeyQ:strike,KeyV:toggleFly,KeyT:tele,KeyY:tpPlayer,KeyM:toggleMap,KeyK:nuke,KeyH:heal,KeyN:addBot,
  KeyG:()=>{god=!god;onoff('a_god',god);},KeyB:()=>{bl=(bl+1)%BSP.length;feed(T('a_spd')+' x'+BSP[bl]);},KeyX:()=>{rapid=!rapid;onoff('a_rapid',rapid);},
  KeyO:()=>{esp=!esp;onoff('a_xray',esp);},KeyZ:()=>{frz=!frz;onoff('a_frz',frz);},KeyL:()=>{aim=!aim;onoff('a_aim',aim);},KeyP:newMap,
- Digit9:()=>{slow=!slow;onoff('a_slow',slow);},Digit0:summon,Quote:setTitan,Slash:()=>{autof=!autof;onoff('a_auto',autof);},Backslash:()=>{multi=!multi;onoff('a_tri',multi);},Backquote:()=>{noclip=!noclip;onoff('a_noclip',noclip);},Numpad1:cycleFov,Numpad2:toggleDisco,Numpad3:()=>{regen=!regen;onoff('a_regen',regen);},Numpad4:smite,Numpad5:skyTp,Numpad6:()=>{showinfo=!showinfo;$('dbg').style.display=showinfo?'block':'none';onoff('a_info',showinfo);},Semicolon:kick,Comma:()=>{jet=!jet;onoff('a_jet',jet);},Period:()=>{xb=!xb;onoff('a_xb',xb);},Minus:()=>{moon=!moon;onoff('a_moon',moon);},Equal:carpet,BracketLeft:goHome,BracketRight:()=>newMap(curSeed)}[c];
- if(f&&(lvl>1||c==='KeyV'||c==='KeyT'))f();}
+ Digit9:()=>{slow=!slow;onoff('a_slow',slow);},Digit0:summon,Quote:setTitan,Slash:()=>{autof=!autof;onoff('a_auto',autof);},Backslash:()=>{multi=!multi;onoff('a_tri',multi);},Backquote:()=>{noclip=!noclip;onoff('a_noclip',noclip);},Numpad1:cycleFov,Numpad2:toggleDisco,Numpad3:()=>{regen=!regen;onoff('a_regen',regen);},Numpad4:smite,Numpad5:skyTp,Numpad6:()=>{showinfo=!showinfo;$('dbg').style.display=showinfo?'block':'none';onoff('a_info',showinfo);},Numpad7:()=>adminBots('add',10),Numpad8:()=>adminBots('add',50),Numpad9:()=>adminBots('clear'),Numpad0:cycleBotLvl,Semicolon:kick,Comma:()=>{jet=!jet;onoff('a_jet',jet);},Period:()=>{xb=!xb;onoff('a_xb',xb);},Minus:()=>{moon=!moon;onoff('a_moon',moon);},Equal:carpet,BracketLeft:goHome,BracketRight:()=>newMap(curSeed)}[c];
+ if(f&&(lvl>1||c==='KeyV'||c==='KeyT'||c==='KeyI'))f();}
 function drawMap(){const S=mm.width,k=S/(AH*2+2),X=x=>(x+AH+1)*k,Z=z=>(z+AH+1)*k;mx.fillStyle='#d5dbe0';mx.fillRect(0,0,S,S);mx.fillStyle='#4a4f57';
  roadsX.forEach(r=>mx.fillRect(X(r-4),0,8*k,S));roadsZ.forEach(r=>mx.fillRect(0,Z(r-4),S,8*k));
  BD.forEach(b=>{mx.fillStyle=b.c;mx.fillRect(X(b.x-b.w/2),Z(b.z-b.d/2),b.w*k,b.d*k);});
@@ -368,9 +399,9 @@ let admOpen=false;
 const AOPT=[['bg','move','E',()=>toggleGrab(),1],['bfl','fly','V',()=>toggleFly(),1,()=>fly],['btp','tp','T',()=>tele(),1],['bdn','down','C / Shift',null,1],
  ['bmp','map','M',()=>toggleMap(),2,()=>mapOn],['bgo','goto','Y',()=>tpPlayer(),2],['bgd','god','G',()=>adm('KeyG'),2,()=>god],['bsp','speed','B',()=>adm('KeyB'),2,()=>bl>0],
  ['bhl','heal','H',()=>heal(),2],['bnk','nuke','K',()=>nuke(),2],['bes','esp','O',()=>adm('KeyO'),2,()=>esp],['brf','rapid','X',()=>adm('KeyX'),2,()=>rapid],
- ['bnt','night','U',()=>toggleNight(),2,()=>night],['bhp','hop','J',()=>adm('KeyJ'),2,()=>hop],['bgh','ghost','I',()=>adm('KeyI'),2,()=>ghost],['bst','strike','Q',()=>strike(),2],
+ ['bnt','night','U',()=>toggleNight(),2,()=>night],['bhp','hop','J',()=>adm('KeyJ'),2,()=>hop],['bgh','ghost','I',()=>adm('KeyI'),1,()=>ghost],['bst','strike','Q',()=>strike(),2],
  ['bnm','mapbtn','P',()=>newMap(),2],['bai','aim','L',()=>adm('KeyL'),2,()=>aim],['bsl','slow','9',()=>adm('Digit9'),2,()=>slow],['bsm','call','0',()=>summon(),2],
- ['bfr','freeze','Z',()=>adm('KeyZ'),2,()=>frz],['bnb','addbot','N',()=>addBot(),2],['bkick','kick',';',()=>kick(),2],['bjet','jet',',',()=>adm('Comma'),2,()=>jet],
+ ['bfr','freeze','Z',()=>adm('KeyZ'),2,()=>frz],['bnb','addbot','N',()=>addBot(),2],['bnb10','addbot10','Num7',()=>adm('Numpad7'),2],['bnb50','addbot50','Num8',()=>adm('Numpad8'),2],['bclr','clrbots','Num9',()=>adm('Numpad9'),2],['blv','botlvl','Num0',()=>adm('Numpad0'),2],['bkick','kick',';',()=>kick(),2],['bjet','jet',',',()=>adm('Comma'),2,()=>jet],
  ['bxb','boom','.',()=>adm('Period'),2,()=>xb],['bmoon','moon','-',()=>adm('Minus'),2,()=>moon],['bcar','rain','=',()=>carpet(),2],['bhome','home','[',()=>goHome(),2],
  ['brst','reset',']',()=>newMap(curSeed),2],['btit','titan',"'",()=>adm('Quote'),2,()=>titan],['bauto','auto','/',()=>adm('Slash'),2,()=>autof],['btri','triple','\\',()=>adm('Backslash'),2,()=>multi],['bnc','noclip','`',()=>adm('Backquote'),2,()=>noclip],
  ['bzm','zoom','Num1',()=>adm('Numpad1'),2,()=>fovi>0],['bdi','disco','Num2',()=>adm('Numpad2'),2,()=>disco],['brg','regen','Num3',()=>adm('Numpad3'),2,()=>regen],['bsmt','smite','Num4',()=>adm('Numpad4'),2],
@@ -438,7 +469,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   setBld(grab,Math.max(-lim,Math.min(lim,pos.x-Math.sin(yaw)*gd)),Math.max(-lim,Math.min(lim,pos.z-Math.cos(yaw)*gd)));mvT+=dt;if(mvT>.08){mvT=0;sendMv(grab);}}
  cam.position.set(pos.x,pos.y+1.6,pos.z);cam.rotation.set(pitch,yaw,0);
  sendT+=dt;if(sendT>.05&&me){sendT=0;out({t:'state',p:[pos.x,pos.y,pos.z],ry:yaw,a:(alive&&!ghost)?1:0});}
- remote.forEach(r=>{if(r.bot)return;r.g.position.lerp(r.tp,.3);r.g.rotation.y+=(r.ry-r.g.rotation.y)*.3;});if(solo)botTick(dt);
+ remote.forEach(r=>{if(r.hb)return;r.g.position.lerp(r.tp,.3);r.g.rotation.y+=(r.ry-r.g.rotation.y)*.3;});if(solo||isHost){botTick(dt);hostSync(dt);}
  for(let i=projs.length-1;i>=0;i--){const p=projs[i];p.t+=dt;const m=p.m;
   if(!p.rpg){p.v.y-=18*dt;}const step=p.v.clone().multiplyScalar(dt),np=m.position.clone().add(step);let boom=false;
   if(p.rpg){if(np.y<0||inBox(np)||p.t>4)boom=true;
