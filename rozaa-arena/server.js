@@ -49,15 +49,26 @@ wss.on('connection', ws => {
       const room = rooms.get(code);
       if (room.size >= MAXP) return send(ws, { t: 'full' });
       ws.room = room; ws.code = code; ws.k = 0; ws.d = 0;
+      if (!room.host || room.host.readyState !== 1) room.host = ws;   // the host runs the bots
       ws.name = String(m.name || 'Player').slice(0, 12);
       ws.admin = levelOf(m.sec);
-      send(ws, { t: 'welcome', id: ws.id, code, admin: ws.admin, moved: room.moved, seed: room.seed, players: [...room].map(info) });
+      send(ws, { t: 'welcome', id: ws.id, code, admin: ws.admin, host: room.host === ws, moved: room.moved, seed: room.seed, players: [...room].map(info) });
       room.add(ws);
       bc(ws, { t: 'join', p: info(ws) });
     } else if (ws.room) {
       m.id = ws.id;
       if (m.t === 'state' || m.t === 'fx') bc(ws, m);
-      else if (m.t === 'hit') {
+      else if (m.t === 'bots') { if (ws === ws.room.host) bc(ws, m); }                 // bot positions from the host
+      else if (m.t === 'bhit') {                                                        // a player shot a bot -> host applies it
+        const h = ws.room.host;
+        if (h && Number.isInteger(m.to) && m.to >= 1000 && m.dmg > 0 && m.dmg <= 500 && (m.dmg <= 100 || ws.admin >= 2)) send(h, { t: 'bhit', id: m.to, dmg: m.dmg, by: ws.id });
+      } else if (m.t === 'bhurt') {                                                     // a bot shot a player (sent by host)
+        if (ws === ws.room.host && m.dmg > 0 && m.dmg <= 40) { const tg = [...ws.room].find(c => c.id === m.to); if (tg) send(tg, { t: 'hurt', dmg: m.dmg, by: m.as }); }
+      } else if (m.t === 'bkill') {                                                     // a player killed a bot (sent by host)
+        if (ws === ws.room.host) { const k = [...ws.room].find(c => c.id === m.by); if (k) k.k++; all(ws.room, { t: 'kill', victim: m.victim, by: m.by, players: [...ws.room].map(info) }); }
+      } else if (m.t === 'bcmd') {                                                      // admin bot commands -> host
+        if (ws.admin >= 2 && ws.room.host) send(ws.room.host, { t: 'bcmd', c: m.c, n: m.n, v: m.v });
+      } else if (m.t === 'hit') {
         const tg = [...ws.room].find(c => c.id === m.to);
         if (tg && m.dmg > 0 && m.dmg <= 500 && (m.dmg <= 100 || ws.admin >= 2)) send(tg, { t: 'hurt', dmg: m.dmg, by: ws.id });
       } else if (m.t === 'mv') {
@@ -79,6 +90,7 @@ wss.on('connection', ws => {
   ws.on('close', () => {
     if (!ws.room) return;
     ws.room.delete(ws);
+    if (ws.room.host === ws) { ws.room.host = [...ws.room][0] || null; if (ws.room.host) send(ws.room.host, { t: 'host' }); }
     bc(ws, { t: 'leave', id: ws.id });
     if (!ws.room.size) rooms.delete(ws.code);
   });
