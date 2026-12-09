@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bilshor-arena.onrender.com/sitemap.xml
